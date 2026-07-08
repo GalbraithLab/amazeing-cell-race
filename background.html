@@ -2,10 +2,14 @@
 <html>
 
 <head>
+  <meta charset="utf-8">
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" sizes="any" type="image/svg+xml" href="cell4.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>aMAZEing Cell Races</title>
+  <script src="scripts.js" defer></script>
 </head>
 
 <body>
@@ -19,86 +23,179 @@
   <a href="cellraces.html">Cell Races</a>
   <a class="active" href="background.html">Background</a>
   <a href="learnmore.html">Learn More</a>
-</div> 
+</div>
 
 <div class="introcontent">
 	<h1>Background</h1>
 </div>
 
-<div class="content">
-	<h3>Studying Cellular Processes</h3>
+<div class="bg-lead">
+	<p>Cells are always on the move &mdash; building embryos, healing wounds, fighting infection, and (less helpfully) spreading cancer. Here's a quick tour of <em>why</em> cells migrate, <em>how</em> they do it, and who's lining up at the starting line.</p>
+</div>
+
+<div class="toc">
+	<a href="#studying">Studying Cells</a>
+	<a href="#why">Why Cells Migrate</a>
+	<a href="#modes">Modes of Migration</a>
+	<a href="#research">Why It Matters</a>
+	<a href="#cells">Meet the Cells</a>
+</div>
+
+<div class="content section" id="studying">
+	<h3>🔬 Studying Cellular Processes</h3>
 	<p>Cellular processes can be studied in multiple ways. One way is “in vivo,” meaning within a living organism. This method of observing cells is relatively difficult because living organisms are extremely complex and there are growing ethical concerns with using living organisms in laboratory testing. Instead, cells are usually studied “in vitro,” meaning within a laboratory dish. Cells can be kept alive in laboratory dishes by maintaining environmental conditions similar to those of a living organism (such as temperature and carbon dioxide concentration) and by providing the cells with a suitable culture medium that contains all the nutrients they need to survive.</p>
-	
-	<h3>Purposes of Cell Migration</h3>
-	<p>There are many different processes within living organisms that require the migration of cells. Some of these processes are essential to the development and function of living organisms, such as <span class="tooltip">embryogenesis<span class="tooltiptext">Embyrogenesis: the process by which a fertilized egg develops into an embryo</span></span>, <span class="tooltip">tissue morphogenesis<span class="tooltiptext">Tissue Morphogenesis: the generation and replacement of tissues within living organisms</span></span>, and immune responses. Other processes, such as the metastasis of cancer cells, can be detrimental to the function of living organisms. </p>
-	<p>Embryogenesis is the process by which a fertilized egg develops into an embryo. Cell migration is an important part of embryogenesis because it is responsible for enabling embryonic cells to become different organs in different locations within an embryo. One of the most important processes of embryogenesis, in terms of cell migration, is gastrulation. Gastrulation is a process in early embryonic development characterized by the transition of the hollow layer of <span class="tooltip">epithelial cells<span class="tooltiptext">Epithelial cells: cells that line almost all internal and external surfaces in a living organism</span></span> formed by early cell division (called the blastula) to a multi-layer and multi-dimensional structure of cells (called the gastrula) (8). During gastrulation, sheets of epithelial cells migrate to the interior of the blastula, creating the multi-layer gastrula (6). The gastrula, for most organisms, contains three layers, called germ layers, essential for <span class="tooltip">organogenesis<span class="tooltiptext">Organogenesis: the process by which organs develop from the three germ layers (endoderm, ectoderm, and mesoderm)</span></span> in later embryonic development (6). These three layers are the endoderm, the ectoderm, and the mesoderm. All organs in living organisms are derived from these three layers of cells.</p>
-	
-	<p>Tissue morphogenesis refers to the generation and replacement of tissues within living organisms (9). Generally, tissues in living organisms maintain a dynamic equilibrium of cell generation and cell loss, called tissue homeostasis (10). However, when a tissue (like the skin, for instance) is wounded, cell migration is important to re-establish tissue homeostasis. The skin consists of two main layers – the epidermis, which is the outermost barrier of epithelial cells, and the dermis, which lies beneath the epidermis and consists of blood vessels, <span class="tooltip">fibroblast<span class="tooltiptext">Fibroblast Cells: cells that form and support connective tissues</span></span> and immune cells, and <span class="tooltip">extracellular matrix<span class="tooltiptext">Extracellular Matrix: the mix of proteins and other molecules that surround cells and support the structure of tissues</span></span> (11). Immediately following the creation of a wound in the skin, bleeding from blood vessels is stopped by a mechanism called hemostasis. During hemostasis, a clot is formed by the accumulation of <span class="tooltip">platelets<span class="tooltiptext">Platelets: a specialized type of cell found in blood that help to form initial blood clots after a blood vessel is injured</span></span> and <span class="tooltip">fibrin<span class="tooltiptext">Fibrin: a protein involved in the formation of a blood clot at the site of a wound</span></span> at the wound site (12). Following the formation of a blood clot, the epithelial cells of the epidermis surrounding the wound migrate towards the wound to rebuild the epidermal layer of skin that was damaged (11). Epithelial cells close to, but not directly adjacent to the wound, boost their division rates to replace the migrating cells (11).</p>
-	
-	<p>The immune system is responsible for initiating and sustaining responses to protect living organisms from foreign substances, called antigens, that might enter the organism. To enable this response, the immune system relies on migratory white blood cells, also known as leukocytes. The response to antigens entering an organism is initiated by <span class="tooltip">neutrophil<span class="tooltiptext">Neutrophil Cells: an abundant type of leukocyte cells (white blood cells) responsible for fighting off illnesses and infections</span></span> and <span class="tooltip">monocyte<span class="tooltiptext">Monocyte Cells: a type of leukocyte cells (white blood cells) responsible for destroying antigens</span></span> cells that are routinely pumped through the circulatory system with the purpose of surveilling the organism for foreign substances (13). Upon the entrance of an antigen into an organism, these cells exit the bloodstream through a process called leukocyte extravasation and migrate towards the area of infection (17). Signals output by these cells recruit additional leukocytes to the site of inflammation. Additionally, monocytes differentiate to become dendritic cells, which migrate through tissue to the site of inflammation and collect the antigen (15). After obtaining the antigen, dendritic cells migrate to the lymph nodes, where they activate <span class="tooltip">T-cells<span class="tooltiptext">T-Cells: a type of leukocyte cells that destroy cells infected with an antigen</span></span> (14). After activation, T-cells migrate throughout the tissues of the organism searching for and killing the antigens identified by the dendritic cells (14).</p>
-	
-	<p>Cancer metastasis is the process by which localized tumor cells invade and migrate to other parts of an organism. The metastasis of tumor cells is responsible for most organ failure and death associated with cancer (16). The metastasis of tumor cells begins with the breach of the <span class="tooltip">basement membrane<span class="tooltiptext">Basement Membrane: a dense sheet of extracellular matrix that separates different tissues/cells</span></span> surrounding a collection of tumor cells, allowing the tumor cells to migrate outside the tumor (19). The basement membrane of a tumor can breach as a result of chemical and mechanical mechanisms, and the presence of cancer-associated fibroblast cells often increases the likelihood of these breaches (19). Following the breach of the basement membrane, the migration of tumor cells into blood and <span class="tooltip">lymphatic vessels<span class="tooltiptext">Lymphatic vessels: vessels that collect and carry lymphatic fluid from different tissues to the lymph nodes, where the fluid is filtered and returned to blood vessels</span></span>, a process called intravasation, allows these cells to be passively transported throughout a living organism (18). Extravasation, the migration of tumor cells out of blood and lymphatic vessels, allows the tumor cells to invade other tissues and organs and create secondary tumors (16).</p>
-	
-	<h3>Modes of Cell Migration</h3>
-	<p>The two main modes of cell migration are the mesenchymal and ameboid modes. Typical cell types that migrate according to the mesenchymal mode of migration are fibroblast cells, stem cells, and some types of cancer cells. Immune cells, such as leukocytes, and <span class="tooltip">primordial germ cells<span class="tooltiptext">Primordial Germ Cells: a type of embryonic cell that will eventually differentiate to form gametes in an adult organism</span></span> typically migrate through the ameboid mode (3).</p>
-	
-	<p>The mesenchymal migration mode is characterized by repeated protrusion, adhesion and contraction of cells. <span class="tooltip">Actin filaments<span class="tooltiptext">Actin Filaments: part of a cell’s cytoskeleton, responsible for organizing the organelles within a cell and promoting cell migration and division</span></span> create protrusions at the front end of a cell, called lamellipodia and filopodia. These protrusions then create new adhesions to the extracellular matrix (in vivo) or culture substrate (in vitro). The cell moves forwards, towards these new adhesions, through the inherent contractility of the complex of actin filaments and <span class="tooltip">myosin<span class="tooltiptext">Myosin: a protein present in cells that, together with actin, forms actomyosin, a complex with contractile abilities</span></span>. Old adhesions, on the trailing end of the cell, dissolve/detach as the cell moves forward. Cells that migrate through the mesenchymal mode of migration typically move relatively slowly and are often observed to be elongated (2,3).</p>
-	
-	<p>The ameboid mode of migration is characterized by low adhesion to substrates and a more rapid and fluid extension and contraction of protrusions. Along with lamellipodia and filopodia, ameboid protrusions can also include spherical blebs, which don’t contain actin filament and are instead based on myosin and the flow of the cytoplasm (3).</p>
-	
-	<h3>Research Purposes</h3>
+</div>
+
+<div class="content section" id="why">
+	<h3>🧭 Why Do Cells Migrate?</h3>
+	<p class="lead-text">There are many different processes within living organisms that require the migration of cells. Some of these processes are essential to the development and function of living organisms, such as <span class="tooltip">embryogenesis<span class="tooltiptext">Embyrogenesis: the process by which a fertilized egg develops into an embryo</span></span>, <span class="tooltip">tissue morphogenesis<span class="tooltiptext">Tissue Morphogenesis: the generation and replacement of tissues within living organisms</span></span>, and immune responses. Other processes, such as the metastasis of cancer cells, can be detrimental to the function of living organisms.</p>
+
+	<div class="topic-grid">
+		<div class="topic-card" style="--accent: var(--cell-2)">
+			<span class="badge">🥚</span>
+			<h4>Embryogenesis</h4>
+			<p>Embryogenesis is the process by which a fertilized egg develops into an embryo. Cell migration is an important part of embryogenesis because it is responsible for enabling embryonic cells to become different organs in different locations within an embryo. One of the most important processes of embryogenesis, in terms of cell migration, is gastrulation. Gastrulation is a process in early embryonic development characterized by the transition of the hollow layer of <span class="tooltip">epithelial cells<span class="tooltiptext">Epithelial cells: cells that line almost all internal and external surfaces in a living organism</span></span> formed by early cell division (called the blastula) to a multi-layer and multi-dimensional structure of cells (called the gastrula) (8). During gastrulation, sheets of epithelial cells migrate to the interior of the blastula, creating the multi-layer gastrula (6). The gastrula, for most organisms, contains three layers, called germ layers, essential for <span class="tooltip">organogenesis<span class="tooltiptext">Organogenesis: the process by which organs develop from the three germ layers (endoderm, ectoderm, and mesoderm)</span></span> in later embryonic development (6). These three layers are the endoderm, the ectoderm, and the mesoderm. All organs in living organisms are derived from these three layers of cells.</p>
+		</div>
+
+		<div class="topic-card" style="--accent: var(--cell-3)">
+			<span class="badge">🩹</span>
+			<h4>Tissue Repair &amp; Morphogenesis</h4>
+			<p>Tissue morphogenesis refers to the generation and replacement of tissues within living organisms (9). Generally, tissues in living organisms maintain a dynamic equilibrium of cell generation and cell loss, called tissue homeostasis (10). However, when a tissue (like the skin, for instance) is wounded, cell migration is important to re-establish tissue homeostasis. The skin consists of two main layers – the epidermis, which is the outermost barrier of epithelial cells, and the dermis, which lies beneath the epidermis and consists of blood vessels, <span class="tooltip">fibroblast<span class="tooltiptext">Fibroblast Cells: cells that form and support connective tissues</span></span> and immune cells, and <span class="tooltip">extracellular matrix<span class="tooltiptext">Extracellular Matrix: the mix of proteins and other molecules that surround cells and support the structure of tissues</span></span> (11). Immediately following the creation of a wound in the skin, bleeding from blood vessels is stopped by a mechanism called hemostasis. During hemostasis, a clot is formed by the accumulation of <span class="tooltip">platelets<span class="tooltiptext">Platelets: a specialized type of cell found in blood that help to form initial blood clots after a blood vessel is injured</span></span> and <span class="tooltip">fibrin<span class="tooltiptext">Fibrin: a protein involved in the formation of a blood clot at the site of a wound</span></span> at the wound site (12). Following the formation of a blood clot, the epithelial cells of the epidermis surrounding the wound migrate towards the wound to rebuild the epidermal layer of skin that was damaged (11). Epithelial cells close to, but not directly adjacent to the wound, boost their division rates to replace the migrating cells (11).</p>
+		</div>
+
+		<div class="topic-card" style="--accent: var(--cell-1)">
+			<span class="badge">🛡️</span>
+			<h4>Immune Response</h4>
+			<p>The immune system is responsible for initiating and sustaining responses to protect living organisms from foreign substances, called antigens, that might enter the organism. To enable this response, the immune system relies on migratory white blood cells, also known as leukocytes. The response to antigens entering an organism is initiated by <span class="tooltip">neutrophil<span class="tooltiptext">Neutrophil Cells: an abundant type of leukocyte cells (white blood cells) responsible for fighting off illnesses and infections</span></span> and <span class="tooltip">monocyte<span class="tooltiptext">Monocyte Cells: a type of leukocyte cells (white blood cells) responsible for destroying antigens</span></span> cells that are routinely pumped through the circulatory system with the purpose of surveilling the organism for foreign substances (13). Upon the entrance of an antigen into an organism, these cells exit the bloodstream through a process called leukocyte extravasation and migrate towards the area of infection (17). Signals output by these cells recruit additional leukocytes to the site of inflammation. Additionally, monocytes differentiate to become dendritic cells, which migrate through tissue to the site of inflammation and collect the antigen (15). After obtaining the antigen, dendritic cells migrate to the lymph nodes, where they activate <span class="tooltip">T-cells<span class="tooltiptext">T-Cells: a type of leukocyte cells that destroy cells infected with an antigen</span></span> (14). After activation, T-cells migrate throughout the tissues of the organism searching for and killing the antigens identified by the dendritic cells (14).</p>
+		</div>
+
+		<div class="topic-card" style="--accent: var(--coral)">
+			<span class="badge">⚠️</span>
+			<h4>Cancer Metastasis</h4>
+			<p>Cancer metastasis is the process by which localized tumor cells invade and migrate to other parts of an organism. The metastasis of tumor cells is responsible for most organ failure and death associated with cancer (16). The metastasis of tumor cells begins with the breach of the <span class="tooltip">basement membrane<span class="tooltiptext">Basement Membrane: a dense sheet of extracellular matrix that separates different tissues/cells</span></span> surrounding a collection of tumor cells, allowing the tumor cells to migrate outside the tumor (19). The basement membrane of a tumor can breach as a result of chemical and mechanical mechanisms, and the presence of cancer-associated fibroblast cells often increases the likelihood of these breaches (19). Following the breach of the basement membrane, the migration of tumor cells into blood and <span class="tooltip">lymphatic vessels<span class="tooltiptext">Lymphatic vessels: vessels that collect and carry lymphatic fluid from different tissues to the lymph nodes, where the fluid is filtered and returned to blood vessels</span></span>, a process called intravasation, allows these cells to be passively transported throughout a living organism (18). Extravasation, the migration of tumor cells out of blood and lymphatic vessels, allows the tumor cells to invade other tissues and organs and create secondary tumors (16).</p>
+		</div>
+	</div>
+</div>
+
+<div class="content section" id="modes">
+	<h3>🚶 Modes of Cell Migration</h3>
+	<p class="lead-text">The two main modes of cell migration are the mesenchymal and ameboid modes. Typical cell types that migrate according to the mesenchymal mode of migration are fibroblast cells, stem cells, and some types of cancer cells. Immune cells, such as leukocytes, and <span class="tooltip">primordial germ cells<span class="tooltiptext">Primordial Germ Cells: a type of embryonic cell that will eventually differentiate to form gametes in an adult organism</span></span> typically migrate through the ameboid mode (3).</p>
+
+	<div class="mode-grid">
+		<div class="mode-card">
+			<h4>🐌 Mesenchymal</h4>
+			<span class="tag">SLOW &amp; ELONGATED</span>
+			<p>The mesenchymal migration mode is characterized by repeated protrusion, adhesion and contraction of cells. <span class="tooltip">Actin filaments<span class="tooltiptext">Actin Filaments: part of a cell’s cytoskeleton, responsible for organizing the organelles within a cell and promoting cell migration and division</span></span> create protrusions at the front end of a cell, called lamellipodia and filopodia. These protrusions then create new adhesions to the extracellular matrix (in vivo) or culture substrate (in vitro). The cell moves forwards, towards these new adhesions, through the inherent contractility of the complex of actin filaments and <span class="tooltip">myosin<span class="tooltiptext">Myosin: a protein present in cells that, together with actin, forms actomyosin, a complex with contractile abilities</span></span>. Old adhesions, on the trailing end of the cell, dissolve/detach as the cell moves forward. Cells that migrate through the mesenchymal mode of migration typically move relatively slowly and are often observed to be elongated (2,3).</p>
+		</div>
+
+		<div class="mode-card">
+			<h4>💧 Ameboid</h4>
+			<span class="tag">FAST &amp; FLUID</span>
+			<p>The ameboid mode of migration is characterized by low adhesion to substrates and a more rapid and fluid extension and contraction of protrusions. Along with lamellipodia and filopodia, ameboid protrusions can also include spherical blebs, which don’t contain actin filament and are instead based on myosin and the flow of the cytoplasm (3).</p>
+		</div>
+	</div>
+</div>
+
+<div class="content section" id="research">
+	<h3>💡 Why This Research Matters</h3>
 	<p>Conducting research on why cells migrate and the modes in which they migrate is essential to understanding cellular migration in living organisms. Developing a greater understanding of in vivo cellular migration could give scientists insights in how to interfere with processes of disease cells and find treatments for people suffering from these diseases.</p>
-	
-	<h3>Information on Racing Cells</h3>
-	<p>Cell 1 is a fibroblast cell from a mouse. These cells come from the embryo of a mouse, and are therefore often called mouse embryonic fibroblasts, or MEFs. An example cell line is NIH/3T3, pictured below.</p>
-	<div class="figure"><img src="https://www.atcc.org/-/media/product-assets/images/micrographs/cell-biology/crl-1658.jpg?rev=a0915c4fe5dc45de845339519e2eebb0" alt = "NIH/3T3 cell line image">
-	<p class="caption">Mouse emryonic fibroblast cell line (NIH/3T3). Source: <a href="https://www.atcc.org/products/crl-1658">ATCC</a></p></div>
-	
-	<p>Cell 2 is a neuronal cell. It is a hybrid cell line derived from mouse neuroblastoma cells and rat glioma cells. An example cell line is NG108-15, pictured below.</p>
-	<div class="figure"><img src="https://www.atcc.org/-/media/product-assets/images/micrographs/cell-biology/hb-12317.jpg?rev=b5b70d8da19b40abbcc31683307daa6f" alt = "NG108-15 cell line image">
-	<p class="caption">Mouse/rat neuronal cell line (NG108-15). Source: <a href="https://www.atcc.org/products/hb-12317">ATCC</a></p></div>
-	
-	<p>Cell 3 an osteoblast cell from a human. An example cell line is U-2 OS, which is a cell line derived from human osteosarcoma (bone cancer) cells. These cells are pictured below.</p>
-	<div class="figure"><img src="https://www.atcc.org/-/media/product-assets/images/micrographs/cell-biology/htb-96.jpg?rev=2c1b65208bb0403c8897cb28beb22205" alt = "U-2 OS cell line image">
-	<p class="caption">Human osteoblast cell line (U-2 OS). Source: <a href="https://www.atcc.org/products/htb-96">ATCC</a></p></div>
-	
-	<p>Cell 4 is an epithelial cell from a hamster. An example cell line is CHO-K1, pictured below.</p>
-	<div class="figure"><img src="https://www.atcc.org/-/media/product-assets/images/micrographs/cell-biology/ccl-61.jpg?rev=445d32129e2e4d99b7a274d95c3b1f56" alt = "CHO-K1 cell line image">
-	<p class="caption">Hamster epithelial cell line (CHO-K1). Source: <a href="https://www.atcc.org/products/ccl-61">ATCC</a></p></div>
-	
-	<h3>Sources</h3>
-	<p><a href="https://doi.org/10.1016/j.cub.2012.12.015">(1) https://doi.org/10.1016/j.cub.2012.12.015</a></p>
-	<a href="https://www.nature.com/articles/s41580-019-0172-9">(2) https://www.nature.com/articles/s41580-019-0172-9</a></p>
-	<p><a href="https://www.nature.com/articles/s41580-021-00366-6?fromPaywallRec=false">(3) https://www.nature.com/articles/s41580-021-00366-6?fromPaywallRec=false</a></p>
-	<p><a href="https://www.mbi.nus.edu.sg/mbinfo/what-is-cell-migration/">(4) https://www.mbi.nus.edu.sg/mbinfo/what-is-cell-migration/</a></p>
-	<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2542983/">(5) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2542983/</a></p>
-	<p><a href="https://www.news-medical.net/health/Formation-of-Gastrula.aspx">(6) https://www.news-medical.net/health/Formation-of-Gastrula.aspx</a></p>
-	<p><a href="https://www.animal-reproduction.org/article/5b5a6087f7783717068b47f5">(7) https://www.animal-reproduction.org/article/5b5a6087f7783717068b47f5</a></p>
-	<p><a href="https://pubmed.ncbi.nlm.nih.gov/32119281/">(8) https://pubmed.ncbi.nlm.nih.gov/32119281/</a></p>
-	<p><a href="https://www.sciencedirect.com/science/article/pii/B9780128184226000095">(9) https://www.sciencedirect.com/science/article/pii/B9780128184226000095</a></p>
-	<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10182861/">(10) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10182861/</a></p>
-	<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7615151/">(11) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7615151/</a></p>
-	<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK545263/">(12) https://www.ncbi.nlm.nih.gov/books/NBK545263/</a></p>
-	<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7576879/">(13) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7576879/</a></p>
-	<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8285443/">(14) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8285443/</a></p>
-	<p><a href="https://www.frontiersin.org/journals/cell-and-developmental-biology/articles/10.3389/fcell.2022.932472/full">(15) https://www.frontiersin.org/journals/cell-and-developmental-biology/articles/10.3389/fcell.2022.932472/full</a></p>
-	<p><a href="https://www.nature.com/articles/s41416-020-01149-0">(16) https://www.nature.com/articles/s41416-020-01149-0</a></p>
-	<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3628536/">(17) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3628536/</a></p>
-	<p><a href="https://www.nature.com/articles/nrc.2018.15">(18) https://www.nature.com/articles/nrc.2018.15</a></p>
-	<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6683740/">(19) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6683740/</a></p>
+</div>
 
+<div class="content section" id="cells">
+	<h3>🏁 Meet the Racing Cells</h3>
 
+	<div class="cell-brief" style="--accent: var(--cell-1)">
+		<div class="brief-body">
+			<h4>Cell 1 <span class="chip">mouse fibroblast</span></h4>
+			<p>Cell 1 is a fibroblast cell from a mouse. These cells come from the embryo of a mouse, and are therefore often called mouse embryonic fibroblasts, or MEFs. An example cell line is NIH/3T3, pictured here.</p>
+		</div>
+		<div class="figure"><img src="images/nih3t3.jpg" alt="NIH/3T3 cell line image">
+		<p class="caption">Mouse emryonic fibroblast cell line (NIH/3T3). Source: <a href="https://www.atcc.org/products/crl-1658">ATCC</a></p></div>
+	</div>
+
+	<div class="cell-brief" style="--accent: var(--cell-2)">
+		<div class="brief-body">
+			<h4>Cell 2 <span class="chip">mouse/rat neuronal</span></h4>
+			<p>Cell 2 is a neuronal cell. It is a hybrid cell line derived from mouse neuroblastoma cells and rat glioma cells. An example cell line is NG108-15, pictured here.</p>
+		</div>
+		<div class="figure"><img src="images/ng108.jpg" alt="NG108-15 cell line image">
+		<p class="caption">Mouse/rat neuronal cell line (NG108-15). Source: <a href="https://www.atcc.org/products/hb-12317">ATCC</a></p></div>
+	</div>
+
+	<div class="cell-brief" style="--accent: var(--cell-3)">
+		<div class="brief-body">
+			<h4>Cell 3 <span class="chip">human osteoblast</span></h4>
+			<p>Cell 3 an osteoblast cell from a human. An example cell line is U-2 OS, which is a cell line derived from human osteosarcoma (bone cancer) cells. These cells are pictured here.</p>
+		</div>
+		<div class="figure"><img src="images/u2os.jpg" alt="U-2 OS cell line image">
+		<p class="caption">Human osteoblast cell line (U-2 OS). Source: <a href="https://www.atcc.org/products/htb-96">ATCC</a></p></div>
+	</div>
+
+	<div class="cell-brief" style="--accent: var(--cell-4)">
+		<div class="brief-body">
+			<h4>Cell 4 <span class="chip">hamster epithelial</span></h4>
+			<p>Cell 4 is an epithelial cell from a hamster. An example cell line is CHO-K1, pictured here.</p>
+		</div>
+		<div class="figure"><img src="images/chok1.jpg" alt="CHO-K1 cell line image">
+		<p class="caption">Hamster epithelial cell line (CHO-K1). Source: <a href="https://www.atcc.org/products/ccl-61">ATCC</a></p></div>
+	</div>
+</div>
+
+<div class="content section">
+	<h3>📖 Key Terms</h3>
+	<p>The vocabulary behind the game — the bolded words from above, gathered in one place. Tags show how each idea maps to a trait you can tune in the <a href="cellraces.html">Cell Races</a> game.</p>
+	<div class="glossary">
+		<dl class="gterm"><dt>Cell migration</dt><dd>The directed movement of a cell from one place to another — the whole point of the race.</dd></dl>
+		<dl class="gterm"><dt>Chemotaxis</dt><dd>Steering by sensing a chemical gradient and moving toward its source, like an immune cell homing to a wound.<br><span class="gstat">game: Compass</span></dd></dl>
+		<dl class="gterm"><dt>Migration speed</dt><dd>How fast a cell crawls, often measured in micrometres per hour (µm/hr).<br><span class="gstat">game: Velocity</span></dd></dl>
+		<dl class="gterm"><dt>Directional persistence</dt><dd>A cell's tendency to keep moving the same way rather than constantly turning.<br><span class="gstat">game: Persistence</span></dd></dl>
+		<dl class="gterm"><dt>Deformability</dt><dd>How much a cell can change shape to squeeze through tight gaps; the nucleus is the stiffest, limiting part.<br><span class="gstat">game: Squeeze</span></dd></dl>
+		<dl class="gterm"><dt>Mesenchymal migration</dt><dd>A slow, elongated crawling mode using strong adhesions — typical of fibroblasts.</dd></dl>
+		<dl class="gterm"><dt>Amoeboid migration</dt><dd>A fast, low-adhesion, squishy mode of movement — typical of immune cells.</dd></dl>
+		<dl class="gterm"><dt>Contact guidance</dt><dd>Cells following the direction of aligned fibres in their surroundings, like rails.</dd></dl>
+		<dl class="gterm"><dt>Extravasation</dt><dd>A cell squeezing out of a blood vessel by deforming through gaps between the vessel's lining cells.</dd></dl>
+		<dl class="gterm"><dt>Extracellular matrix (ECM)</dt><dd>The mesh of proteins (like collagen) surrounding cells that they crawl through and remodel.</dd></dl>
+		<dl class="gterm"><dt>Lamellipodia &amp; filopodia</dt><dd>Sheet-like and finger-like protrusions a cell pushes out at its front to move forward.</dd></dl>
+		<dl class="gterm"><dt>Chemoattractant</dt><dd>The signalling molecule a cell follows during chemotaxis — the 🎯 goal in each maze.</dd></dl>
+	</div>
+</div>
+
+<div class="content section">
+	<details class="sources">
+		<summary>Sources</summary>
+		<div class="sources-list">
+			<p><a href="https://doi.org/10.1016/j.cub.2012.12.015">(1) https://doi.org/10.1016/j.cub.2012.12.015</a></p>
+			<p><a href="https://www.nature.com/articles/s41580-019-0172-9">(2) https://www.nature.com/articles/s41580-019-0172-9</a></p>
+			<p><a href="https://www.nature.com/articles/s41580-021-00366-6?fromPaywallRec=false">(3) https://www.nature.com/articles/s41580-021-00366-6?fromPaywallRec=false</a></p>
+			<p><a href="https://www.mbi.nus.edu.sg/mbinfo/what-is-cell-migration/">(4) https://www.mbi.nus.edu.sg/mbinfo/what-is-cell-migration/</a></p>
+			<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2542983/">(5) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2542983/</a></p>
+			<p><a href="https://www.news-medical.net/health/Formation-of-Gastrula.aspx">(6) https://www.news-medical.net/health/Formation-of-Gastrula.aspx</a></p>
+			<p><a href="https://www.animal-reproduction.org/article/5b5a6087f7783717068b47f5">(7) https://www.animal-reproduction.org/article/5b5a6087f7783717068b47f5</a></p>
+			<p><a href="https://pubmed.ncbi.nlm.nih.gov/32119281/">(8) https://pubmed.ncbi.nlm.nih.gov/32119281/</a></p>
+			<p><a href="https://www.sciencedirect.com/science/article/pii/B9780128184226000095">(9) https://www.sciencedirect.com/science/article/pii/B9780128184226000095</a></p>
+			<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10182861/">(10) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10182861/</a></p>
+			<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7615151/">(11) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7615151/</a></p>
+			<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK545263/">(12) https://www.ncbi.nlm.nih.gov/books/NBK545263/</a></p>
+			<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7576879/">(13) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7576879/</a></p>
+			<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8285443/">(14) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8285443/</a></p>
+			<p><a href="https://www.frontiersin.org/journals/cell-and-developmental-biology/articles/10.3389/fcell.2022.932472/full">(15) https://www.frontiersin.org/journals/cell-and-developmental-biology/articles/10.3389/fcell.2022.932472/full</a></p>
+			<p><a href="https://www.nature.com/articles/s41416-020-01149-0">(16) https://www.nature.com/articles/s41416-020-01149-0</a></p>
+			<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3628536/">(17) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3628536/</a></p>
+			<p><a href="https://www.nature.com/articles/nrc.2018.15">(18) https://www.nature.com/articles/nrc.2018.15</a></p>
+			<p><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6683740/">(19) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6683740/</a></p>
+		</div>
+	</details>
 </div>
 
 <!-- definition format:
-<span class="tooltip"><span class="tooltiptext"></span></span> 
+<span class="tooltip"><span class="tooltiptext"></span></span>
 -->
 
 <div class="footer">
-  <p>Authors: Renata Hemstreet and Zenya Bian</p>
-  <p>Date: 8/2024</p>
+  <p>Authors: <a href="https://www.linkedin.com/in/ren-hem">Renata Hemstreet</a>, <a href="https://www.linkedin.com/in/zenya-bian">Zenya Bian</a>, and <a href="https://www.linkedin.com/in/colin-galbraith27/">Colin Galbraith</a></p>
+  <p>Updated: June 2026</p>
   <p>GalbraithLab OHSU</p>
 </div>
 </body>
 
-</html> 
+</html>

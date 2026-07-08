@@ -2,10 +2,14 @@
 <html>
 
 <head>
+  <meta charset="utf-8">
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" sizes="any" type="image/svg+xml" href="cell4.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>aMAZEing Cell Races</title>
+  <script src="scripts.js" defer></script>
 </head>
 
 <body>
@@ -32,16 +36,16 @@
 			<div class="flip-card-front">
 				<h1>Cell 1</h1>
 				<h4>mouse fibroblast cell</h4>
-				<img src="cell1.svg" alt="Cell 1" class="cellimages">
+				<img src="cell1.svg" alt="Mouse fibroblast cell illustration" class="cellimages">
 			</div>
 			<div class="flip-card-back">
-				<h3>Cell 1 Information</h3>
-				<p>Cell Type: fibroblast cell</p>
-				<p>Organism: mouse (Mus musculus)</p>
-				<p>Tissue Source: embryo</p>
-				<p>Velocity: 28 µm/hr</p>
-				<p>Persistance:</p>
-				<p>Compass Factor:</p>
+				<h3>Fibroblast</h3>
+				<p class="cardmeta">mouse embryo · NIH/3T3 · 28 µm/hr</p>
+				<div class="cardstat"><span>Velocity</span><div class="statbar"><span style="--v:30%"></span></div></div>
+				<div class="cardstat"><span>Persistence</span><div class="statbar"><span style="--v:80%"></span></div></div>
+				<div class="cardstat"><span>Compass</span><div class="statbar"><span style="--v:70%"></span></div></div>
+				<div class="cardstat"><span>Squeeze</span><div class="statbar"><span style="--v:30%"></span></div></div>
+				<p class="cardrole">“The Trailblazer” — slow but highly directional</p>
 			</div>
 		</div>
 	</div>
@@ -50,16 +54,16 @@
 			<div class="flip-card-front">
 				<h1>Cell 2</h1>
 				<h4>mouse/rat neuronal cell</h4>
-				<img src="cell2.svg" alt="Cell 2" class="cellimages">
+				<img src="cell2.svg" alt="Mouse/rat neuronal cell illustration" class="cellimages">
 			</div>
 			<div class="flip-card-back">
-				<h3>Cell 2 Information</h3>
-				<p>Cell Type: neuronal cell hybrid</p>
-				<p>Organism: mouse (Mus musculus) and rat (Rattus norvegicus)</p>
-				<p>Tissue Source: brain</p>
-				<p>Velocity: 35 µm/hr</p>
-				<p>Persistance:</p>
-				<p>Compass Factor:</p>
+				<h3>Neuron</h3>
+				<p class="cardmeta">mouse/rat brain · NG108-15 · 35 µm/hr</p>
+				<div class="cardstat"><span>Velocity</span><div class="statbar"><span style="--v:55%"></span></div></div>
+				<div class="cardstat"><span>Persistence</span><div class="statbar"><span style="--v:57%"></span></div></div>
+				<div class="cardstat"><span>Compass</span><div class="statbar"><span style="--v:57%"></span></div></div>
+				<div class="cardstat"><span>Squeeze</span><div class="statbar"><span style="--v:40%"></span></div></div>
+				<p class="cardrole">“The Explorer” — balanced, probes its surroundings</p>
 			</div>
 		</div>
 	</div>
@@ -68,16 +72,16 @@
 			<div class="flip-card-front">
 				<h1>Cell 3</h1>
 				<h4>human osteoblast cell</h4>
-				<img src="cell3.svg" alt="Cell" class="cellimages">
+				<img src="cell3.svg" alt="Human osteoblast cell illustration" class="cellimages">
 			</div>
 			<div class="flip-card-back">
-				<h3>Cell 3 Information</h3>
-				<p>Cell Type: osteoblast cell</p>
-				<p>Organism: human (Homo sapiens)</p>
-				<p>Tissue Source: bone</p>
-				<p>Velocity: 35-45 µm/hr</p>
-				<p>Persistance:</p>
-				<p>Compass Factor:</p>
+				<h3>Osteoblast</h3>
+				<p class="cardmeta">human bone · U-2 OS · 35–45 µm/hr</p>
+				<div class="cardstat"><span>Velocity</span><div class="statbar"><span style="--v:82%"></span></div></div>
+				<div class="cardstat"><span>Persistence</span><div class="statbar"><span style="--v:53%"></span></div></div>
+				<div class="cardstat"><span>Compass</span><div class="statbar"><span style="--v:45%"></span></div></div>
+				<div class="cardstat"><span>Squeeze</span><div class="statbar"><span style="--v:22%"></span></div></div>
+				<p class="cardrole">“The Sprinter” — fast, but a weak sense of direction</p>
 			</div>
 		</div>
 	</div>
@@ -86,33 +90,56 @@
 			<div class="flip-card-front">
 				<h1>Cell 4</h1>
 				<h4>hamster epithelial cell</h4>
-				<img src="cell4.svg" alt="Cell" class="cellimages">
+				<img src="cell4.svg" alt="Hamster epithelial cell illustration" class="cellimages">
 			</div>
 			<div class="flip-card-back">
-				<h3>Cell 4 Information</h3>
-				<p>Cell Type: epithelial cell</p>
-				<p>Organism: hamster (Cricetulus griseus)</p>
-				<p>Tissue Source: ovary</p>
-				<p>Velocity: 35-45 µm/hr</p>
-				<p>Persistance:</p>
-				<p>Compass Factor:</p>
+				<h3>Epithelial</h3>
+				<p class="cardmeta">hamster ovary · CHO-K1 · 35–45 µm/hr</p>
+				<div class="cardstat"><span>Velocity</span><div class="statbar"><span style="--v:72%"></span></div></div>
+				<div class="cardstat"><span>Persistence</span><div class="statbar"><span style="--v:36%"></span></div></div>
+				<div class="cardstat"><span>Compass</span><div class="statbar"><span style="--v:40%"></span></div></div>
+				<div class="cardstat"><span>Squeeze</span><div class="statbar"><span style="--v:58%"></span></div></div>
+				<p class="cardrole">“The Drifter” — quick &amp; squishy, wanders a lot</p>
 			</div>
 		</div>
 	</div>
 </div>
 
+<div class="introcontent" style="padding-top:8px;">
+	<p style="font-size:.95rem;">Each cell has four traits — <b>Velocity</b>, <b>Persistence</b>, <b>Compass</b> (chemotaxis) and <b>Squeeze</b> (deformability). Hover a card to see its profile, then design your own cell in the game below.</p>
+</div>
+
 <div class="introcontent">
 	<h3>Now, we can race!</h3>
-	<p>Choose your cell by clicking on the arrows below, and then press "Start" to begin.</p>
+	<p>Study each course, design your cell to suit it, and see how it navigates.</p>
 </div>
 
-<div class="game">
-	<iframe src="https://i.simmer.io/@zrbian/theseus" style="width:960px;height:600px"></iframe>
+<!-- the game lives in an isolated frame (its own styles/scripts) but is rendered
+     flush + transparent + auto-sized so it reads as part of the page -->
+<div style="width:min(1060px,100%); margin:6px auto 30px;">
+	<iframe id="mazeFrame" scrolling="no"
+		style="width:100%; height:1100px; border:0; display:block; background:transparent; overflow:hidden;"></iframe>
+	<!-- previous external embed (kept for reference):
+	<iframe src="https://simmer.io/embed/@zrbian/theseus" style="width:960px;height:600px"></iframe>
+	-->
 </div>
+<script>
+/* load the game fresh (cache-buster) and size the frame to its content */
+(function(){
+	var f=document.getElementById("mazeFrame");
+	function fit(){ try{ var d=f.contentDocument; if(d&&d.documentElement){ var h=d.documentElement.scrollHeight; if(h>50) f.style.height=h+"px"; } }catch(e){} }
+	f.addEventListener("load", function(){
+		fit();
+		try{ var RO=f.contentWindow.ResizeObserver||window.ResizeObserver; if(RO) new RO(fit).observe(f.contentDocument.documentElement); }catch(e){}
+		setInterval(fit, 400);
+	});
+	f.src = "maze-game.html?v=" + Date.now();   // always fetch the latest game, never a cached copy
+})();
+</script>
 
 <div class="footer">
-  <p>Authors: Renata Hemstreet and Zenya Bian</p>
-  <p>Date: 8/2024</p>
+  <p>Authors: <a href="https://www.linkedin.com/in/ren-hem">Renata Hemstreet</a>, <a href="https://www.linkedin.com/in/zenya-bian">Zenya Bian</a>, and <a href="https://www.linkedin.com/in/colin-galbraith27/">Colin Galbraith</a></p>
+  <p>Updated: June 2026</p>
   <p>GalbraithLab OHSU</p>
 </div>
 </body>

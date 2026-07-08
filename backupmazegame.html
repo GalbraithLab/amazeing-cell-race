@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aMAZEing Cell Races — Maze</title>
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ===== shared visual system (matches styles.css) ===== */
+:root{
+  --cream:#fbf2d5; --cream-2:#fff8e6; --orange:#fdc57b; --orange-deep:#f5a94e;
+  --ink:#394a51; --ink-soft:#51666e; --sage:#7fa99b; --sage-deep:#5d8a7b; --coral:#ef8b5d;
+  --cell-1:#e8927c; --cell-2:#9b8bd4; --cell-3:#5fb0a8; --cell-4:#f0b65e;
+  --surface:rgba(255,250,234,.82); --surface-solid:#fffaea; --glass-border:rgba(57,74,81,.14);
+  --font-display:"Fredoka","Trebuchet MS",sans-serif;
+  --font-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --radius:18px; --radius-lg:28px;
+  --shadow-sm:0 4px 14px rgba(57,74,81,.10); --shadow:0 14px 34px rgba(57,74,81,.16);
+  --shadow-lg:0 26px 60px rgba(57,74,81,.22);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{
+  font-family:var(--font-body); color:var(--ink);
+  background:linear-gradient(160deg,#fdc57b 0%,#f9b76a 45%,#f7c07e 100%);
+  min-height:100vh; -webkit-font-smoothing:antialiased; padding:18px;
+}
+h1,h2,h3,h4{font-family:var(--font-display); font-weight:600; line-height:1.15; margin:0;}
+
+.wrap{
+  width:min(1040px,100%); margin:0 auto;
+  background:var(--surface); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border:1px solid var(--glass-border); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow); padding:clamp(16px,3vw,30px); position:relative; overflow:hidden;
+}
+.title{text-align:center; margin-bottom:6px;}
+.title h2{font-size:clamp(1.5rem,4vw,2.2rem); letter-spacing:.5px;}
+.title h2::first-letter{color:var(--coral);}
+.title p{margin:4px 0 0; color:var(--ink-soft); font-size:.98rem;}
+
+/* ===== step pill nav ===== */
+.steps{display:flex; gap:8px; justify-content:center; margin:14px 0 20px; flex-wrap:wrap;}
+.step{font-family:var(--font-display); font-size:.85rem; padding:6px 14px; border-radius:999px;
+  background:rgba(57,74,81,.08); color:var(--ink-soft); transition:.3s var(--ease);}
+.step.on{background:linear-gradient(140deg,var(--sage),var(--sage-deep)); color:var(--cream-2); box-shadow:var(--shadow-sm);}
+
+/* ===== cell chooser ===== */
+.choose{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+@media(max-width:720px){.choose{grid-template-columns:repeat(2,1fr);}}
+.pick{
+  position:relative; cursor:pointer; text-align:center; padding:14px 10px 16px;
+  border-radius:var(--radius); background:linear-gradient(165deg,var(--cream-2),var(--cream));
+  border:2px solid transparent; box-shadow:var(--shadow-sm); transition:.28s var(--ease);
+}
+.pick::before{content:""; position:absolute; inset:0 0 auto 0; height:6px; border-radius:var(--radius) var(--radius) 0 0; background:var(--accent);}
+.pick:hover{transform:translateY(-5px); box-shadow:var(--shadow);}
+.pick.sel{border-color:var(--accent); box-shadow:var(--shadow),0 0 0 4px rgba(127,169,155,.3);}
+.pick img{height:64px; width:auto; margin:8px 0 6px; filter:drop-shadow(0 8px 10px rgba(57,74,81,.22)); animation:breathe 4.4s ease-in-out infinite; transform-origin:center bottom;}
+.pick h4{font-size:1.02rem;}
+.pick small{display:block; color:var(--ink-soft); font-size:.74rem; line-height:1.35; margin-top:2px;}
+.pick .nick{font-family:var(--font-display); font-size:.78rem; color:var(--accent); font-weight:600;}
+.specbars{margin-top:9px; display:flex; flex-direction:column; gap:4px;}
+.spec{display:flex; align-items:center; gap:5px; font-size:.6rem; color:var(--ink-soft);}
+.spec>span{width:10px; font-family:var(--font-display); text-align:center;}
+.spec .track{position:relative; flex:1; height:5px; border-radius:3px; background:rgba(57,74,81,.13); overflow:hidden;}
+.spec .band{position:absolute; top:0; bottom:0; border-radius:3px; background:var(--accent);}
+@keyframes breathe{0%,100%{transform:scale(1,1);}50%{transform:scale(1.06,.94);}}
+
+/* ===== design panel ===== */
+.design{margin-top:18px; display:grid; grid-template-columns:1.1fr 1fr; gap:22px; align-items:center;}
+@media(max-width:720px){.design{grid-template-columns:1fr;}}
+.sliders{background:var(--surface-solid); border:1px solid var(--glass-border); border-radius:var(--radius); padding:16px 18px; box-shadow:var(--shadow-sm);}
+.sl{margin:10px 0 16px;}
+.sl label{display:flex; justify-content:space-between; font-family:var(--font-display); font-size:.92rem; margin-bottom:4px;}
+.sl label b{color:var(--sage-deep);}
+.sl label .rng{font-style:normal; font-weight:400; font-size:.74rem; color:var(--ink-soft);}
+.sl .hint{font-size:.72rem; color:var(--ink-soft); margin-top:3px; line-height:1.4;}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:8px; border-radius:6px;
+  background:linear-gradient(90deg,var(--sage),var(--orange)); outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px; border-radius:50%;
+  background:var(--cream-2); border:3px solid var(--sage-deep); cursor:pointer; box-shadow:var(--shadow-sm);}
+input[type=range]::-moz-range-thumb{width:22px; height:22px; border-radius:50%; background:var(--cream-2); border:3px solid var(--sage-deep); cursor:pointer;}
+.budget{font-family:var(--font-display); text-align:center; margin-top:6px; font-size:.9rem;}
+.budget b{font-size:1.1rem;}
+.budget.over b{color:var(--coral);}
+.preview{text-align:center;}
+.preview .disc{width:200px; height:200px; margin:0 auto; border-radius:50%; position:relative;
+  background:radial-gradient(circle at 35% 30%,#fff,#eef6f2 60%,#dbeee6);
+  box-shadow:inset 0 0 0 6px rgba(127,169,155,.25), var(--shadow); overflow:hidden;}
+.preview .disc img{position:absolute; top:50%; left:50%; height:78px; transform:translate(-50%,-50%); filter:drop-shadow(0 6px 8px rgba(57,74,81,.25)); animation:wobble 6s var(--ease) infinite;}
+@keyframes wobble{0%,100%{transform:translate(-50%,-50%) rotate(-5deg);}50%{transform:translate(-50%,-58%) rotate(5deg);}}
+.preview .name{font-family:var(--font-display); font-size:1.15rem; margin-top:10px;}
+.preview .desc{font-size:.8rem; color:var(--ink-soft); max-width:240px; margin:4px auto 0; line-height:1.5;}
+
+/* ===== buttons ===== */
+.bar{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:22px;}
+.btn{font-family:var(--font-display); font-size:1.05rem; font-weight:600; cursor:pointer;
+  padding:13px 26px; border-radius:var(--radius); border:1px solid rgba(255,255,255,.25);
+  color:var(--cream-2); background:linear-gradient(140deg,var(--sage),var(--sage-deep));
+  box-shadow:var(--shadow-sm); transition:.26s var(--ease); position:relative; overflow:hidden;}
+.btn:hover{transform:translateY(-4px); box-shadow:var(--shadow);}
+.btn.ghost{background:linear-gradient(140deg,#fff,var(--cream)); color:var(--ink); }
+.btn.orange{background:linear-gradient(140deg,var(--orange),var(--orange-deep)); color:var(--ink);}
+.btn:disabled{opacity:.5; cursor:not-allowed; transform:none;}
+
+/* ===== race stage ===== */
+.stage{display:none; gap:18px; grid-template-columns:1fr 240px;}
+@media(max-width:820px){.stage{grid-template-columns:1fr;}}
+.stage.show{display:grid;}
+.arena{position:relative; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--glass-border); background:var(--cream-2);}
+.arena canvas{display:block; width:100%; height:auto;}
+.countdown{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:7rem; color:var(--cream-2); text-shadow:0 6px 22px rgba(57,74,81,.5);
+  background:rgba(57,74,81,.32); pointer-events:none; opacity:0; transition:opacity .25s;}
+.countdown.show{opacity:1;}
+.side{display:flex; flex-direction:column; gap:12px;}
+.board{background:var(--surface-solid); border:1px solid var(--glass-border); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow-sm);}
+.board h4{font-size:1rem; margin-bottom:10px;}
+.racer{margin-bottom:11px; font-size:.82rem;}
+.racer .top{display:flex; align-items:center; gap:7px; margin-bottom:3px;}
+.racer .dot{width:13px; height:13px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(255,255,255,.7);}
+.racer .nm{font-family:var(--font-display); font-weight:600;}
+.racer .pos{margin-left:auto; font-family:var(--font-display); color:var(--ink-soft);}
+.racer .prog{height:8px; border-radius:6px; background:rgba(57,74,81,.1); overflow:hidden;}
+.racer .prog span{display:block; height:100%; width:0; border-radius:6px; transition:width .2s linear;}
+.toggles{font-size:.8rem; color:var(--ink-soft); display:flex; flex-direction:column; gap:7px;}
+.toggles label{display:flex; align-items:center; gap:7px; cursor:pointer;}
+
+/* ===== result modal ===== */
+.modal{position:fixed; inset:0; background:rgba(57,74,81,.55); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  display:none; align-items:center; justify-content:center; z-index:50; padding:18px;}
+.modal.show{display:flex;}
+.card{background:linear-gradient(165deg,var(--cream-2),var(--cream)); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg);
+  width:min(520px,100%); padding:30px 28px; text-align:center; animation:pop .5s var(--ease) both;}
+@keyframes pop{from{opacity:0; transform:translateY(20px) scale(.95);}to{opacity:1; transform:none;}}
+.card .win-img{height:90px; animation:breathe 3.6s ease-in-out infinite; filter:drop-shadow(0 10px 14px rgba(57,74,81,.25));}
+.card h2{margin-top:8px; font-size:1.7rem;}
+.card h2 span{color:var(--coral);}
+.debrief{text-align:left; background:rgba(127,169,155,.12); border-left:5px solid var(--sage); border-radius:12px;
+  padding:14px 16px; margin:16px 0; font-size:.9rem; line-height:1.6; color:var(--ink);}
+.debrief b{color:var(--sage-deep);}
+.podium{display:flex; justify-content:center; gap:8px; font-size:.82rem; flex-wrap:wrap; margin-bottom:6px;}
+.podium .p{background:var(--surface-solid); border-radius:10px; padding:6px 10px; box-shadow:var(--shadow-sm); display:flex; align-items:center; gap:6px;}
+.podium .p .dot{width:11px; height:11px; border-radius:50%;}
+.tag{display:inline-block; font-family:var(--font-display); font-size:.7rem; background:var(--orange); color:var(--ink); padding:2px 9px; border-radius:999px; margin-bottom:8px;}
+.foot{text-align:center; color:var(--ink-soft); font-size:.72rem; margin-top:18px;}
+
+/* ===== tournament round banner ===== */
+.roundbar{display:flex; align-items:center; gap:12px; padding:10px 16px; font-family:var(--font-display);
+  background:var(--cream-2); border-bottom:3px solid var(--rb,#7fa99b);}
+.roundbar .r-no{font-size:.78rem; background:var(--rb,#7fa99b); color:#fff; padding:3px 11px; border-radius:999px; flex:none;}
+.roundbar .r-nm{font-weight:600; font-size:1.05rem; color:var(--ink);}
+.roundbar .r-fav{margin-left:auto; font-size:.85rem; color:var(--ink-soft); text-align:right;}
+.roundbar .r-fav b{color:var(--rb,#7fa99b);}
+@media(max-width:560px){.roundbar{flex-wrap:wrap; gap:6px;} .roundbar .r-fav{margin-left:0; width:100%;}}
+
+/* ===== standings table ===== */
+.standings{text-align:left; margin:14px 0 4px;}
+.standings .stand-h{font-family:var(--font-display); font-size:.85rem; color:var(--ink-soft); margin-bottom:7px; text-align:center;}
+.stand-row{display:flex; align-items:center; gap:10px; padding:6px 11px; border-radius:10px; font-size:.92rem;}
+.stand-row+.stand-row{margin-top:4px;}
+.stand-row:nth-child(2){background:rgba(245,169,78,.2);}
+.stand-row.me{box-shadow:inset 0 0 0 2px var(--sage);}
+.stand-row img{height:26px; width:auto;}
+.stand-row .rk{font-family:var(--font-display); width:18px; color:var(--ink-soft); flex:none;}
+.stand-row .nm{font-weight:600;}
+.stand-row .pts{margin-left:auto; font-family:var(--font-display); color:var(--sage-deep);}
+
+/* ===== per-round briefing (course preview before tuning) ===== */
+.briefwrap{margin-bottom:20px; border-radius:var(--radius); overflow:hidden; border:1px solid var(--glass-border); box-shadow:var(--shadow-sm); background:var(--surface-solid);}
+.briefwrap .roundbar{border-radius:0;}
+.briefrow{display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; padding:16px 18px;}
+@media(max-width:640px){.briefrow{grid-template-columns:1fr; justify-items:center; text-align:center;}}
+.previewbox{flex:none;}
+.previewbox canvas{display:block; border-radius:12px; box-shadow:var(--shadow-sm); border:1px solid var(--glass-border); background:#6f9488; width:372px; max-width:78vw; height:auto;}
+.pvlegend{font-size:.72rem; color:var(--ink-soft); margin-top:6px; display:flex; align-items:center; gap:5px; justify-content:center;}
+.pvlegend .lg{display:inline-block; width:11px; height:11px; border-radius:50%;}
+.pvlegend .lg.start{background:#7fa99b;}
+.pvlegend .lg.goal{background:#f5a94e; margin-left:8px;}
+.briefnote{margin:0; font-size:.92rem; line-height:1.6; color:var(--ink-soft);}
+.briefnote b{color:var(--ink);}
+
+/* ===== live commentary ticker ===== */
+.ticker{position:absolute; left:0; right:0; bottom:0; padding:9px 16px; min-height:38px;
+  font-family:var(--font-display); font-size:.92rem; color:var(--cream-2);
+  background:linear-gradient(to top, rgba(57,74,81,.82), rgba(57,74,81,0));
+  display:flex; align-items:center; gap:8px; pointer-events:none;}
+.ticker .msg{opacity:0; transform:translateY(8px); transition:opacity .3s var(--ease), transform .3s var(--ease);}
+.ticker .msg.show{opacity:1; transform:none;}
+
+/* ===== prediction picker ===== */
+.predgrid{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:18px;}
+@media(max-width:520px){.predgrid{grid-template-columns:repeat(3,1fr);}}
+.predpick{cursor:pointer; padding:12px 6px 10px; border-radius:14px; background:var(--surface-solid);
+  border:2px solid transparent; box-shadow:var(--shadow-sm); transition:.2s var(--ease); text-align:center;}
+.predpick:hover{transform:translateY(-4px); border-color:var(--accent); box-shadow:var(--shadow);}
+.predpick img{height:42px; width:auto; filter:drop-shadow(0 5px 7px rgba(57,74,81,.22));}
+.predpick .pn{display:block; font-family:var(--font-display); font-size:.74rem; margin-top:5px; color:var(--ink);}
+
+/* prediction outcome banner in result modal */
+.predict-result{font-family:var(--font-display); font-size:.95rem; padding:8px 14px; border-radius:999px;
+  display:inline-block; margin:2px auto 4px;}
+.predict-result.hit{background:rgba(95,138,123,.22); color:var(--sage-deep);}
+.predict-result.miss{background:rgba(239,139,93,.2); color:var(--coral);}
+
+/* ===== results data table (traits vs. outcome) ===== */
+.restable{margin:14px 0 2px; width:100%; border-collapse:collapse; font-size:.84rem;}
+.restable table{width:100%; border-collapse:collapse;}
+.restable th,.restable td{padding:5px 6px; text-align:center;}
+.restable th{font-family:var(--font-display); font-weight:500; color:var(--ink-soft); font-size:.74rem; border-bottom:1px solid var(--glass-border);}
+.restable td:first-child,.restable th:first-child{text-align:left;}
+.restable tr.me td{background:rgba(127,169,155,.16);}
+.restable .nmcell{display:flex; align-items:center; gap:6px; font-weight:600;}
+.restable .nmcell img{height:20px;}
+.restable .win td{font-weight:700;}
+.restable .best{color:var(--sage-deep); font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title">
+    <h2>aMAZEing Cell Races</h2>
+    <p>Design a cell, then watch it read the chemical gradient and navigate the maze.</p>
+  </div>
+
+  <div class="steps">
+    <span class="step on" id="st1">1 · Pick a cell</span>
+    <span class="step" id="st2">2 · Tune its traits</span>
+    <span class="step" id="st3">3 · Race!</span>
+  </div>
+
+  <!-- ============ SETUP ============ -->
+  <div id="setup">
+    <div class="briefwrap">
+      <div class="roundbar" id="briefbar"></div>
+      <div class="briefrow">
+        <div class="previewbox"><canvas id="preview" width="372" height="276"></canvas>
+          <div class="pvlegend"><span class="lg start"></span>start <span class="lg goal"></span>goal</div>
+        </div>
+        <p class="briefnote" id="briefnote"></p>
+      </div>
+    </div>
+    <div class="choose" id="choose"></div>
+
+    <div class="design">
+      <div class="sliders">
+        <div class="sl">
+          <label>Velocity <b><span id="vV">0</span> <em class="rng" id="gV"></em></b></label>
+          <input type="range" id="rV" min="15" max="95" value="50">
+          <div class="hint">How fast the cell crawls. Fast cells cover ground — but can overshoot turns.</div>
+        </div>
+        <div class="sl">
+          <label>Persistence <b><span id="vP">0</span> <em class="rng" id="gP"></em></b></label>
+          <input type="range" id="rP" min="15" max="95" value="50">
+          <div class="hint">Tendency to keep heading the same way. High persistence = smooth, committed paths; low = jittery wandering.</div>
+        </div>
+        <div class="sl">
+          <label>Compass (chemotaxis) <b><span id="vC">0</span> <em class="rng" id="gC"></em></b></label>
+          <input type="range" id="rC" min="15" max="95" value="50">
+          <div class="hint">How well it senses the chemical gradient and steers toward the goal. The maze-solver stat.</div>
+        </div>
+        <div class="budget" id="budget">Trait budget: <b><span id="bUsed">0</span></b> / <span id="bMax">180</span></div>
+      </div>
+      <div class="preview">
+        <div class="disc"><img id="pvImg" src="cell1.svg" alt="cell"></div>
+        <div class="name" id="pvName">Fibroblast</div>
+        <div class="desc" id="pvDesc"></div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <button class="btn ghost" id="resetCell">Reset traits</button>
+      <button class="btn orange" id="start">Start the race →</button>
+    </div>
+  </div>
+
+  <!-- ============ RACE ============ -->
+  <div class="stage" id="stage">
+    <div class="arena">
+      <div class="roundbar" id="roundbar"></div>
+      <canvas id="cv" width="660" height="520"></canvas>
+      <div class="countdown" id="cd"></div>
+      <div class="ticker" id="ticker"></div>
+    </div>
+    <div class="side">
+      <div class="board">
+        <h4>🏁 Leaderboard</h4>
+        <div id="board"></div>
+      </div>
+      <div class="board toggles">
+        <label><input type="checkbox" id="tGrad"> Show chemical gradient</label>
+        <label><input type="checkbox" id="tTrail" checked> Show motion trails</label>
+      </div>
+      <div class="bar" style="margin-top:0;">
+        <button class="btn ghost" id="quitRace">Quit tournament</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">Persistent-random-walk + chemotaxis model · cell lines &amp; biology from the Background page · GalbraithLab OHSU</div>
+</div>
+
+<!-- ============ RESULT ============ -->
+<div class="modal" id="modal">
+  <div class="card">
+    <span class="tag" id="mTag">Round complete</span>
+    <img class="win-img" id="winImg" src="cell1.svg" alt="winner">
+    <h2 id="mTitle"><span id="winName">—</span> wins!</h2>
+    <div class="predict-result" id="predResult"></div>
+    <div class="debrief" id="debrief"></div>
+    <div class="restable" id="restable"></div>
+    <div class="standings" id="standings"></div>
+    <div class="bar" style="margin-top:0;">
+      <button class="btn ghost" id="quitBtn">Quit to setup</button>
+      <button class="btn orange" id="nextBtn">Next round →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PREDICTION ============ -->
+<div class="modal" id="predModal">
+  <div class="card">
+    <span class="tag">Make your call 🔮</span>
+    <h2 style="font-size:1.5rem;">Who will win <span id="predMaze"></span>?</h2>
+    <p style="color:var(--ink-soft); font-size:.9rem; margin:4px 0 0;">You studied the course and built your cell. Before they're off — who's your pick?</p>
+    <div class="predgrid" id="predGrid"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   aMAZEing Cell Races — native maze prototype
+   Movement model: persistent random walk biased by a chemoattractant
+   gradient (BFS distance field from the goal). Three knobs map to the
+   three fields the flip-cards reserve: Velocity, Persistence, Compass.
+   ===================================================================== */
+
+/* ---- the four real racing cells (from the Background page) ---- */
+var CELLS = [
+  { id:0, img:"cell1.svg", color:"#e8927c", name:"Fibroblast",
+    nick:"The Trailblazer", sub:"mouse · NIH/3T3 · 28 µm/hr",
+    desc:"Mesenchymal crawler. Slow and steady, but highly directional — it commits to a path and reads gradients well.",
+    base:{v:30,p:80,c:70}, range:{v:[20,45], p:[55,95], c:[50,90]} },
+  { id:1, img:"cell2.svg", color:"#9b8bd4", name:"Neuron",
+    nick:"The Explorer", sub:"mouse/rat · NG108-15 · 35 µm/hr",
+    desc:"Extends and retracts processes to probe its surroundings. Balanced, exploratory, moderate sense of direction.",
+    base:{v:55,p:57,c:57}, range:{v:[35,70], p:[35,75], c:[40,80]} },
+  { id:2, img:"cell3.svg", color:"#5fb0a8", name:"Osteoblast",
+    nick:"The Sprinter", sub:"human · U-2 OS · 35–45 µm/hr",
+    desc:"Fast mover with decent grip, but less directional commitment — speed can send it down wrong corridors.",
+    base:{v:82,p:53,c:45}, range:{v:[60,95], p:[35,70], c:[25,60]} },
+  { id:3, img:"cell4.svg", color:"#f0b65e", name:"Epithelial",
+    nick:"The Drifter", sub:"hamster · CHO-K1 · 35–45 µm/hr",
+    desc:"Built to migrate in sheets, not solo. Quick but wandery, with a weak individual compass.",
+    base:{v:72,p:36,c:40}, range:{v:[50,85], p:[20,55], c:[20,50]} }
+];
+var BUDGET = 180;
+
+/* ---- tournament: each maze type rewards a different trait ---- */
+var TOURNEY = [
+  { key:"open", name:"Open Plains", icon:"🌅", favors:"Velocity", accent:"#5fb0a8",
+    blurb:"A wide-open culture dish with almost no walls. Navigation is trivial, so raw speed decides it.",
+    braid:0.85, straightBias:0 },
+  { key:"laby", name:"The Labyrinth", icon:"🌀", favors:"Compass", accent:"#e8927c",
+    blurb:"A true maze: one winding path riddled with dead ends. Only a strong chemical compass finds the goal.",
+    braid:0.0, straightBias:0 },
+  { key:"tunnels", name:"Long Tunnels", icon:"📏", favors:"Persistence", accent:"#f0b65e",
+    blurb:"Long straight corridors. Committed cells streak down them; jittery cells stall and waste turns.",
+    braid:0.12, straightBias:0.82 },
+  { key:"gauntlet", name:"The Gauntlet", icon:"🔀", favors:"Balance", accent:"#9b8bd4",
+    blurb:"A tangle of loops, forks and traps. No single trait dominates — adaptable, balanced cells thrive.",
+    braid:0.5, straightBias:0.2 }
+];
+var ROUNDS = TOURNEY.length;
+var roundIdx = 0, standings = {}, roundResults = [], finalMode = false;
+var prediction = null, predStats = {correct:0, total:0};
+
+/* ---- load sprites ---- */
+var imgs = CELLS.map(function(c){ var im=new Image(); im.src=c.img; return im; });
+
+/* ---- state ---- */
+var playerId = 0;
+var traits = Object.assign({}, CELLS[0].base);   // editable player traits
+
+/* ============ SETUP UI ============ */
+var chooseEl = document.getElementById("choose");
+function specBand(lbl,rng){
+  return '<div class="spec"><span>'+lbl+'</span><i class="track">'+
+    '<i class="band" style="left:'+rng[0]+'%; right:'+(100-rng[1])+'%"></i></i></div>';
+}
+CELLS.forEach(function(c){
+  var d = document.createElement("div");
+  d.className = "pick"; d.style.setProperty("--accent", c.color);
+  d.innerHTML = '<div class="nick">'+c.nick+'</div><img src="'+c.img+'"><h4>'+c.name+'</h4><small>'+c.sub+'</small>'+
+    '<div class="specbars">'+specBand("V",c.range.v)+specBand("P",c.range.p)+specBand("C",c.range.c)+'</div>';
+  d.onclick = function(){ selectCell(c.id); };
+  chooseEl.appendChild(d);
+});
+var picks = chooseEl.querySelectorAll(".pick");
+
+var rV=document.getElementById("rV"), rP=document.getElementById("rP"), rC=document.getElementById("rC");
+var vV=document.getElementById("vV"), vP=document.getElementById("vP"), vC=document.getElementById("vC");
+
+var gV=document.getElementById("gV"), gP=document.getElementById("gP"), gC=document.getElementById("gC");
+function selectCell(id){
+  playerId = id;
+  var rng = CELLS[id].range;
+  traits = Object.assign({}, CELLS[id].base);
+  picks.forEach(function(p,i){ p.classList.toggle("sel", i===id); });
+  // each cell can only be tuned within its own biological envelope
+  rV.min=rng.v[0]; rV.max=rng.v[1]; rV.value=traits.v;
+  rP.min=rng.p[0]; rP.max=rng.p[1]; rP.value=traits.p;
+  rC.min=rng.c[0]; rC.max=rng.c[1]; rC.value=traits.c;
+  gV.textContent="("+rng.v[0]+"–"+rng.v[1]+")";
+  gP.textContent="("+rng.p[0]+"–"+rng.p[1]+")";
+  gC.textContent="("+rng.c[0]+"–"+rng.c[1]+")";
+  document.getElementById("pvImg").src = CELLS[id].img;
+  document.getElementById("pvName").textContent = CELLS[id].name+" — "+CELLS[id].nick;
+  document.getElementById("pvDesc").textContent = CELLS[id].desc;
+  syncSliders();
+}
+function syncSliders(){
+  traits.v=+rV.value; traits.p=+rP.value; traits.c=+rC.value;
+  vV.textContent=traits.v; vP.textContent=traits.p; vC.textContent=traits.c;
+  var used = traits.v+traits.p+traits.c;
+  document.getElementById("bUsed").textContent = used;
+  var b=document.getElementById("budget");
+  b.classList.toggle("over", used>BUDGET);
+  document.getElementById("start").disabled = used>BUDGET;
+}
+[rV,rP,rC].forEach(function(r){ r.addEventListener("input", syncSliders); });
+document.getElementById("bMax").textContent = BUDGET;
+document.getElementById("resetCell").onclick=function(){ selectCell(playerId); };
+selectCell(0);
+
+document.getElementById("start").onclick=function(){ openPredict(); };
+document.getElementById("quitRace").onclick=function(){ running=false; prepareTournament(); };
+document.getElementById("nextBtn").onclick=function(){ advance(); };
+document.getElementById("quitBtn").onclick=function(){ closeModal(); running=false; prepareTournament(); };
+document.getElementById("tGrad").onchange=function(){ showGrad=this.checked; };
+document.getElementById("tTrail").onchange=function(){ showTrail=this.checked; };
+
+function step(on){
+  document.getElementById("st1").classList.toggle("on", on>=1);
+  document.getElementById("st2").classList.toggle("on", on>=2);
+  document.getElementById("st3").classList.toggle("on", on>=3);
+}
+function showSetup(){
+  document.getElementById("setup").style.display="block";
+  document.getElementById("stage").classList.remove("show");
+  step(2); running=false;
+}
+
+/* ============ MAZE ============ */
+var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+var U=20;                 // px per wall-grid unit
+var COLS=15, ROWS=11;     // maze cells
+var GW=COLS*2+1, GH=ROWS*2+1;   // wall-grid dims
+var open, dist;           // Float arrays over wall-grid
+var startG, goalG;
+var showGrad=false, showTrail=true;
+
+cv.width = GW*U; cv.height = GH*U;
+
+function gi(x,y){ return y*GW+x; }
+
+var currentType=null;
+function buildMaze(type){
+  type = type || currentType || TOURNEY[0];
+  currentType = type;
+  var sb = type.straightBias||0, braid = type.braid||0;
+  open = new Uint8Array(GW*GH);   // 1 = open corridor
+  // recursive backtracker over maze cells (odd coords in wall-grid).
+  // stack entries carry the direction we entered by, so we can bias
+  // toward going straight → long corridors for the Tunnels round.
+  var visited = new Uint8Array(COLS*ROWS);
+  var stack=[[0,0,0,0]]; visited[0]=1; open[gi(1,1)]=1;
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  while(stack.length){
+    var cur=stack[stack.length-1], cx=cur[0], cy=cur[1], idx=cur[2], idy=cur[3];
+    var nb=[];
+    if(cx>0 && !visited[cy*COLS+(cx-1)]) nb.push([cx-1,cy,-1,0]);
+    if(cx<COLS-1 && !visited[cy*COLS+(cx+1)]) nb.push([cx+1,cy,1,0]);
+    if(cy>0 && !visited[(cy-1)*COLS+cx]) nb.push([cx,cy-1,0,-1]);
+    if(cy<ROWS-1 && !visited[(cy+1)*COLS+cx]) nb.push([cx,cy+1,0,1]);
+    if(!nb.length){ stack.pop(); continue; }
+    var n=null;
+    if(sb>0 && (idx||idy) && Math.random()<sb){
+      for(var s=0;s<nb.length;s++) if(nb[s][2]===idx && nb[s][3]===idy){ n=nb[s]; break; }
+    }
+    if(!n) n=nb[rnd(nb.length)];
+    var wgx=cx*2+1, wgy=cy*2+1;
+    open[gi(wgx+n[2], wgy+n[3])]=1;        // knock down wall between
+    open[gi(n[0]*2+1, n[1]*2+1)]=1;        // open the new cell
+    visited[n[1]*COLS+n[0]]=1; stack.push([n[0],n[1],n[2],n[3]]);
+  }
+  // braid: open a fraction of remaining walls → loops & alternate routes.
+  // High braid = open fields (speed); zero = a strict single-path maze.
+  for(var y=1;y<GH-1;y++) for(var x=1;x<GW-1;x++){
+    if(open[gi(x,y)]) continue;
+    var horiz=(x%2===0 && y%2===1), vert=(x%2===1 && y%2===0);
+    if((horiz||vert) && Math.random()<braid) open[gi(x,y)]=1;
+  }
+  startG=[1,1]; goalG=[GW-2,GH-2];
+  computeDist();
+}
+
+function computeDist(){
+  dist=new Float32Array(GW*GH); dist.fill(Infinity);
+  var q=[goalG.slice()]; dist[gi(goalG[0],goalG[1])]=0;
+  var head=0;
+  while(head<q.length){
+    var c=q[head++]; var d=dist[gi(c[0],c[1])];
+    var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var k=0;k<4;k++){
+      var nx=c[0]+dirs[k][0], ny=c[1]+dirs[k][1];
+      if(nx<0||ny<0||nx>=GW||ny>=GH) continue;
+      if(!open[gi(nx,ny)]) continue;
+      if(dist[gi(nx,ny)]>d+1){ dist[gi(nx,ny)]=d+1; q.push([nx,ny]); }
+    }
+  }
+  maxDist=0;
+  for(var i=0;i<dist.length;i++) if(isFinite(dist[i])&&dist[i]>maxDist) maxDist=dist[i];
+}
+var maxDist=1;
+
+function isOpenPx(px,py){
+  var gx=Math.floor(px/U), gy=Math.floor(py/U);
+  if(gx<0||gy<0||gx>=GW||gy>=GH) return false;
+  return !!open[gi(gx,gy)];
+}
+function distAtPx(px,py){
+  var gx=Math.floor(px/U), gy=Math.floor(py/U);
+  if(gx<0||gy<0||gx>=GW||gy>=GH) return maxDist;
+  var d=dist[gi(gx,gy)];
+  return isFinite(d)?d:maxDist;
+}
+
+/* ============ RACERS ============ */
+var racers=[];
+var PLAYER_COLOR="#33454d";   // distinct "You" identity vs the 4 reference cells
+function cellCenter(gx,gy){ return [(gx+0.5)*U, (gy+0.5)*U]; }
+function mkRacer(key,color,spriteIdx,stats,isPlayer,name){
+  var ctr=cellCenter(startG[0],startG[1]);
+  var r={
+    key:key, color:color, spriteIdx:spriteIdx, name:name, isPlayer:isPlayer,
+    img:CELLS[spriteIdx].img,
+    v:stats.v, p:stats.p, c:stats.c,
+    x:ctr[0], y:ctr[1], a:0,
+    gx:startG[0], gy:startG[1],
+    tgx:startG[0], tgy:startG[1],
+    tx:ctr[0], ty:ctr[1],
+    lastDir:[0,0],
+    trail:[], done:false, place:0, prog:0, ph:Math.random()*6.28
+  };
+  chooseTarget(r);
+  return r;
+}
+function makeRacers(){
+  // the 4 real cells are constant reference baselines …
+  racers = CELLS.map(function(c){ return mkRacer("c"+c.id, c.color, c.id, c.base, false, c.name); });
+  // … and the player's tuned design races against them as "You"
+  racers.push( mkRacer("P", PLAYER_COLOR, playerId, traits, true, "You") );
+}
+
+/* pick the next adjacent open cell to crawl toward.
+   compass = greediness toward the goal · persistence = keep heading ·
+   low compass = more random wandering. Always a reachable neighbour,
+   so a cell can never wedge itself against a wall. */
+function chooseTarget(r){
+  var hereD=dist[gi(r.gx,r.gy)];
+  var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  var cands=[];
+  for(var i=0;i<4;i++){
+    var nx=r.gx+dirs[i][0], ny=r.gy+dirs[i][1];
+    if(nx<0||ny<0||nx>=GW||ny>=GH) continue;
+    if(!open[gi(nx,ny)]) continue;
+    cands.push({nx:nx,ny:ny,dx:dirs[i][0],dy:dirs[i][1],d:dist[gi(nx,ny)]});
+  }
+  if(!cands.length){ return; }
+  // Non-linear mapping so the four cells span behaviours instead of all
+  // greedily funnelling onto the BFS shortest path:
+  //   high compass → strongly goal-seeking · low compass → big wander
+  var cc = r.c/100, pp = r.p/100;
+  var compassF = Math.pow(cc,1.6)*4.2;          // greediness toward goal
+  var persistF = Math.pow(pp,1.3)*2.2;          // keep current heading
+  var noiseAmp = 0.3 + Math.pow(1-cc,1.2)*3.2;  // exploratory randomness
+  var backPen  = 0.8 + pp*1.2;                  // committed cells rarely reverse
+  var best=null, bestScore=-1e9;
+  for(var j=0;j<cands.length;j++){
+    var ca=cands[j];
+    var toward = (isFinite(hereD)&&isFinite(ca.d)) ? (hereD-ca.d) : 0;  // + = closer to goal
+    var same = (ca.dx===r.lastDir[0] && ca.dy===r.lastDir[1]) ? 1 : 0;
+    var back = (ca.dx===-r.lastDir[0] && ca.dy===-r.lastDir[1]) ? 1 : 0;
+    var score = toward*compassF + same*persistF - back*backPen + (Math.random()-0.5)*noiseAmp*2;
+    if(score>bestScore){ bestScore=score; best=ca; }
+  }
+  r.tgx=best.nx; r.tgy=best.ny; r.lastDir=[best.dx,best.dy];
+  var ctr=cellCenter(best.nx,best.ny); r.tx=ctr[0]; r.ty=ctr[1];
+}
+
+function updateRacer(r,dt){
+  if(r.done) return;
+  var px0=r.x, py0=r.y;
+  var speed = (0.5 + r.v/100*1.9) * dt * 60;   // px this frame
+  // crawl toward the target cell centre; advance to the next when arrived
+  var guard=0;
+  while(speed>0 && guard++<8){
+    var dx=r.tx-r.x, dy=r.ty-r.y, d=Math.hypot(dx,dy);
+    if(d<=speed){
+      r.x=r.tx; r.y=r.ty; r.gx=r.tgx; r.gy=r.tgy; speed-=d;
+      if(r.gx===goalG[0] && r.gy===goalG[1]) break;
+      chooseTarget(r);
+    } else {
+      var ang=Math.atan2(dy,dx); r.a=ang;
+      r.x+=Math.cos(ang)*speed; r.y+=Math.sin(ang)*speed; speed=0;
+    }
+  }
+
+  if(showTrail){ r.trail.push([r.x,r.y]); if(r.trail.length>70) r.trail.shift(); }
+
+  r.stepLen=Math.hypot(r.x-px0, r.y-py0);
+  r.prog = Math.max(r.prog, 1 - distAtPx(r.x,r.y)/maxDist);
+  var gd=Math.hypot(r.x-(goalG[0]+0.5)*U, r.y-(goalG[1]+0.5)*U);
+  if(gd < U*0.7){
+    r.done=true; r.prog=1; r.finishT=raceT; finished.push(r); r.place=finished.length;
+    burst((goalG[0]+0.5)*U, (goalG[1]+0.5)*U, r.color, r.place===1?28:14);
+    pushMsg(medal(r.place)+" "+nameFor(r)+" "+(r.isPlayer?"reach":"reaches")+" the goal!", 2.0);
+  }
+}
+
+/* ============ RENDER ============ */
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // petri-dish backdrop (walls)
+  ctx.fillStyle="#6f9488";
+  ctx.fillRect(0,0,cv.width,cv.height);
+
+  // gradient heatmap (optional)
+  if(showGrad){
+    for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){
+      if(!open[gi(x,y)]) continue;
+      var d=dist[gi(x,y)]; if(!isFinite(d)) continue;
+      var t=1-d/maxDist;
+      ctx.fillStyle="rgba("+Math.round(245-60*t)+","+Math.round(169+0*t)+","+Math.round(78+0*t)+","+(0.15+0.55*t)+")";
+      ctx.fillRect(x*U,y*U,U,U);
+    }
+  }
+
+  // corridors as rounded cream tiles
+  ctx.fillStyle = showGrad ? "rgba(255,248,230,0.0)" : "#fff8e6";
+  if(!showGrad){
+    for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){
+      if(!open[gi(x,y)]) continue;
+      roundRect(x*U-1,y*U-1,U+2,U+2,6); ctx.fill();
+    }
+  } else {
+    // faint corridor outline so the maze stays readable over heatmap
+    ctx.strokeStyle="rgba(57,74,81,0.18)"; ctx.lineWidth=1;
+    for(var y2=0;y2<GH;y2++)for(var x2=0;x2<GW;x2++){
+      if(!open[gi(x2,y2)]) continue; ctx.strokeRect(x2*U,y2*U,U,U);
+    }
+  }
+
+  // start + goal markers
+  var sx=(startG[0]+0.5)*U, sy=(startG[1]+0.5)*U;
+  ctx.fillStyle="rgba(95,138,123,0.35)"; ctx.beginPath(); ctx.arc(sx,sy,U*0.46,0,6.28); ctx.fill();
+  var gx=(goalG[0]+0.5)*U, gy=(goalG[1]+0.5)*U;
+  var pulse=0.5+0.5*Math.sin(raceT*4);
+  var gg=ctx.createRadialGradient(gx,gy,2,gx,gy,U*1.4);
+  gg.addColorStop(0,"rgba(245,169,78,"+(0.85)+")"); gg.addColorStop(1,"rgba(245,169,78,0)");
+  ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(gx,gy,U*(1+0.3*pulse),0,6.28); ctx.fill();
+  // chemoattractant diffusing outward → makes the "gradient" legible
+  for(var ri=0; ri<3; ri++){
+    var rp=((raceT*0.55 + ri/3) % 1);
+    ctx.strokeStyle="rgba(245,169,78,"+(0.45*(1-rp))+")"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(gx, gy, U*0.5 + rp*U*2.4, 0, 6.28); ctx.stroke();
+  }
+  ctx.font="bold "+Math.round(U*0.9)+"px Fredoka, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("🎯", gx, gy);
+
+  // trails
+  if(showTrail){
+    racers.forEach(function(r){
+      if(r.trail.length<2) return;
+      ctx.lineWidth=3; ctx.lineCap="round"; ctx.strokeStyle=hexA(r.color,0.30);
+      ctx.beginPath(); ctx.moveTo(r.trail[0][0],r.trail[0][1]);
+      for(var i=1;i<r.trail.length;i++) ctx.lineTo(r.trail[i][0],r.trail[i][1]);
+      ctx.stroke();
+    });
+  }
+
+  // cells
+  racers.forEach(function(r){
+    var im=imgs[r.spriteIdx];
+    var sz=U*1.5*(1+0.06*Math.sin(raceT*3+r.ph));
+    var sN=Math.max(0, Math.min(1, (r.stepLen||0)/(U*0.12)));   // 0..1 by current speed
+    ctx.save(); ctx.translate(r.x,r.y); ctx.rotate(r.a+Math.PI/2);
+    ctx.scale(1-0.16*sN, 1+0.26*sN);                            // amoeboid stretch along travel
+    // glow ring keyed to color
+    ctx.shadowColor=hexA(r.color,0.6); ctx.shadowBlur=10;
+    if(im.complete && im.naturalWidth){
+      ctx.drawImage(im,-sz/2,-sz/2,sz,sz);
+    } else {
+      ctx.fillStyle=r.color; ctx.beginPath(); ctx.arc(0,0,sz*0.4,0,6.28); ctx.fill();
+    }
+    ctx.restore();
+    if(r.isPlayer){
+      // dashed ring + label so the player's cell is unmistakable
+      ctx.save(); ctx.translate(r.x,r.y);
+      ctx.strokeStyle=PLAYER_COLOR; ctx.lineWidth=2.4; ctx.setLineDash([5,3]);
+      ctx.beginPath(); ctx.arc(0,0,sz*0.64,0,6.28); ctx.stroke(); ctx.restore();
+      ctx.font="bold 11px Fredoka, sans-serif"; ctx.fillStyle=PLAYER_COLOR; ctx.textAlign="center";
+      ctx.fillText("YOU", r.x, r.y-sz*0.8);
+    }
+  });
+
+  // confetti particles (finish celebration)
+  for(var pi=parts.length-1; pi>=0; pi--){
+    var pp=parts[pi]; pp.vy+=0.08; pp.x+=pp.vx; pp.y+=pp.vy; pp.life-=0.022;
+    if(pp.life<=0){ parts.splice(pi,1); continue; }
+    ctx.globalAlpha=Math.max(0,pp.life); ctx.fillStyle=pp.color;
+    ctx.fillRect(pp.x-2, pp.y-2, 4, 4);
+  }
+  ctx.globalAlpha=1;
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function hexA(hex,a){ var n=parseInt(hex.slice(1),16);
+  return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"; }
+
+/* ============ LOOP ============ */
+var running=false, raceT=0, started=false, finished=[], lastTs=0;
+function loop(ts){
+  if(!running) return;
+  var dt=Math.min(0.05,(ts-lastTs)/1000||0.016); lastTs=ts;
+  if(started){ raceT+=dt;
+    for(var i=0;i<racers.length;i++) updateRacer(racers[i],dt);
+    updateBoard();
+    commentate();
+    if(tickEl && tickTimer && raceT>tickTimer){ var m=tickEl.firstChild; if(m) m.classList.remove("show"); tickTimer=0; }
+    if(finished.length===racers.length) endRace();
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ============ JUICE: confetti + live commentary ============ */
+var parts=[];
+function burst(x,y,color,n){
+  for(var i=0;i<n;i++){ var a=Math.random()*6.28, s=1+Math.random()*3.4;
+    parts.push({x:x, y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s-1.6, life:1, color:color}); }
+}
+var tickEl=null, tickTimer=0, lastLeader=null, saidStruggle=false;
+function nameFor(r){ return r.isPlayer?"You":r.name; }
+function pushMsg(txt, hold){
+  if(!tickEl) tickEl=document.getElementById("ticker");
+  tickEl.innerHTML='<span class="msg">'+txt+'</span>';
+  var m=tickEl.firstChild;
+  requestAnimationFrame(function(){ if(m) m.classList.add("show"); });
+  tickTimer = raceT + (hold||2.6);
+}
+function commentate(){
+  var lead=null, best=-1, worst=null, worstP=2;
+  for(var i=0;i<racers.length;i++){ var r=racers[i];
+    if(r.prog>best){ best=r.prog; lead=r; }
+    if(!r.done && r.prog<worstP){ worstP=r.prog; worst=r; }
+  }
+  if(lead && lead.key!==lastLeader && best>0.06 && finished.length<racers.length){
+    if(lastLeader!==null) pushMsg("⚡ "+nameFor(lead)+" "+(lead.isPlayer?"take":"takes")+" the lead!");
+    lastLeader=lead.key;
+  }
+  if(!saidStruggle && raceT>4 && worst && (best-worstP)>0.42 && worst.c<48 && finished.length===0){
+    pushMsg("🧭 "+nameFor(worst)+"'s weak compass is showing — wandering the maze.", 3);
+    saidStruggle=true;
+  }
+}
+
+/* ============ PREDICTION + RESULTS TABLE ============ */
+function contestants(){
+  var list=CELLS.map(function(c){ return {key:"c"+c.id, name:c.name, img:c.img, color:c.color}; });
+  list.push({ key:"P", name:"You", img:CELLS[playerId].img, color:PLAYER_COLOR });
+  return list;
+}
+function openPredict(){
+  var grid=document.getElementById("predGrid"); grid.innerHTML="";
+  document.getElementById("predMaze").textContent=currentType.icon+" "+currentType.name;
+  contestants().forEach(function(m){
+    var d=document.createElement("div"); d.className="predpick"; d.style.setProperty("--accent",m.color);
+    d.innerHTML='<img src="'+m.img+'"><span class="pn">'+m.name+'</span>';
+    d.onclick=function(){ prediction=m.key; document.getElementById("predModal").classList.remove("show"); runRound(); };
+    grid.appendChild(d);
+  });
+  document.getElementById("predModal").classList.add("show");
+}
+function renderResTable(){
+  var maxV=0,maxP=0,maxC=0;
+  racers.forEach(function(r){ if(r.v>maxV)maxV=r.v; if(r.p>maxP)maxP=r.p; if(r.c>maxC)maxC=r.c; });
+  var rows=finished.map(function(r){
+    return '<tr class="'+(r.isPlayer?'me ':'')+(r.place===1?'win':'')+'">'+
+      '<td><div class="nmcell"><img src="'+r.img+'">'+nameFor(r)+'</div></td>'+
+      '<td class="'+(r.v===maxV?'best':'')+'">'+r.v+'</td>'+
+      '<td class="'+(r.p===maxP?'best':'')+'">'+r.p+'</td>'+
+      '<td class="'+(r.c===maxC?'best':'')+'">'+r.c+'</td>'+
+      '<td>'+medal(r.place)+'</td></tr>';
+  }).join("");
+  document.getElementById("restable").innerHTML=
+    '<table><tr><th>Cell</th><th>Vel</th><th>Pers</th><th>Comp</th><th>Place</th></tr>'+rows+'</table>';
+}
+
+/* ---- per-round briefing: build the maze, preview it, let the player
+        (re)design their cell BEFORE racing. ---- */
+function prepareTournament(){
+  roundIdx=0; roundResults=[]; finalMode=false; standings={};
+  prediction=null; predStats={correct:0, total:0};
+  ["c0","c1","c2","c3","P"].forEach(function(k){ standings[k]=0; });
+  briefRound();
+}
+function briefRound(){
+  currentType = TOURNEY[roundIdx];
+  buildMaze(currentType);                 // the exact maze they'll race
+  document.getElementById("setup").style.display="block";
+  document.getElementById("stage").classList.remove("show");
+  running=false; step(2);
+  updateBriefBanner();
+  drawPreview();
+  syncSliders();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function updateBriefBanner(){
+  var t=currentType;
+  var bb=document.getElementById("briefbar");
+  bb.style.setProperty("--rb", t.accent);
+  bb.innerHTML='<span class="r-no">Round '+(roundIdx+1)+'/'+ROUNDS+'</span>'+
+    '<span class="r-nm">'+t.icon+' '+t.name+'</span>'+
+    '<span class="r-fav">favors <b>'+t.favors+'</b></span>';
+  document.getElementById("briefnote").innerHTML = t.blurb +
+    '<br><br><b>Study the course, then tune your cell to suit it.</b> You can redesign every round.';
+  document.getElementById("start").textContent = "Race Round "+(roundIdx+1)+" →";
+}
+function drawPreview(){
+  var c=document.getElementById("preview"); if(!c) return;
+  drawMazeTo(c, c.getContext("2d"));
+}
+function drawMazeTo(c2, x2){
+  var w=c2.width, h=c2.height, u=Math.min(w/GW, h/GH);
+  var ox=(w-u*GW)/2, oy=(h-u*GH)/2;
+  x2.clearRect(0,0,w,h);
+  x2.fillStyle="#6f9488"; x2.fillRect(ox,oy,u*GW,u*GH);
+  x2.fillStyle="#fff8e6";
+  for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){ if(open[gi(x,y)]) x2.fillRect(ox+x*u, oy+y*u, u+0.7, u+0.7); }
+  x2.fillStyle="rgba(95,138,123,0.55)";
+  x2.beginPath(); x2.arc(ox+(startG[0]+0.5)*u, oy+(startG[1]+0.5)*u, u*0.9, 0, 6.28); x2.fill();
+  x2.fillStyle="#f5a94e";
+  x2.beginPath(); x2.arc(ox+(goalG[0]+0.5)*u, oy+(goalG[1]+0.5)*u, u*1.0, 0, 6.28); x2.fill();
+}
+function runRound(){
+  document.getElementById("setup").style.display="none";
+  document.getElementById("stage").classList.add("show");
+  step(3);
+  updateRoundBar();
+  resetRace();
+}
+function updateRoundBar(){
+  var rb=document.getElementById("roundbar");
+  rb.style.setProperty("--rb", currentType.accent);
+  rb.innerHTML='<span class="r-no">Round '+(roundIdx+1)+'/'+ROUNDS+'</span>'+
+    '<span class="r-nm">'+currentType.icon+' '+currentType.name+'</span>'+
+    '<span class="r-fav">favors <b>'+currentType.favors+'</b></span>';
+}
+function resetRace(){
+  if(!open) buildMaze(currentType);
+  makeRacers(); finished=[]; raceT=0; started=false;
+  parts=[]; lastLeader=null; saidStruggle=false; tickTimer=0;
+  var tk=document.getElementById("ticker"); if(tk) tk.innerHTML="";
+  running=true; lastTs=performance.now();
+  buildBoard();
+  requestAnimationFrame(loop);
+  countdown();
+}
+function advance(){
+  closeModal();
+  if(finalMode){ prepareTournament(); return; }     // champion screen → play again
+  if(roundIdx>=ROUNDS-1){ showChampion(); return; }
+  roundIdx++; briefRound();
+}
+function countdown(){
+  var cd=document.getElementById("cd"); var n=3;
+  cd.classList.add("show"); cd.textContent=n;
+  var iv=setInterval(function(){
+    n--;
+    if(n>0){ cd.textContent=n; }
+    else if(n===0){ cd.textContent="GO!"; }
+    else { clearInterval(iv); cd.classList.remove("show"); started=true;
+           pushMsg("🔬 "+currentType.name+" rewards "+currentType.favors+" — watch who adapts.", 3); }
+  },700);
+}
+
+/* ============ LEADERBOARD ============ */
+var boardEl=document.getElementById("board");
+function buildBoard(){
+  boardEl.innerHTML="";
+  racers.forEach(function(r){
+    var d=document.createElement("div"); d.className="racer"; d.id="rc"+r.key;
+    d.innerHTML='<div class="top"><span class="dot" style="background:'+r.color+'"></span>'
+      +'<span class="nm">'+(r.isPlayer?'⭐ '+r.name:r.name)+'</span><span class="pos"></span></div>'
+      +'<div class="prog"><span style="background:'+r.color+'"></span></div>';
+    boardEl.appendChild(d);
+  });
+}
+function updateBoard(){
+  var sorted=racers.slice().sort(function(a,b){
+    if(a.done&&b.done) return a.place-b.place;
+    if(a.done) return -1; if(b.done) return 1;
+    return b.prog-a.prog;
+  });
+  sorted.forEach(function(r,idx){
+    var el=document.getElementById("rc"+r.key); if(!el) return;
+    boardEl.appendChild(el); // reorder
+    el.querySelector(".prog span").style.width=(r.prog*100).toFixed(0)+"%";
+    el.querySelector(".pos").textContent = r.done ? medal(r.place) : (idx+1)+"th";
+  });
+}
+function medal(p){ return p===1?"🥇":p===2?"🥈":p===3?"🥉":p+"th"; }
+
+/* ============ RESULT + DEBRIEF ============ */
+function endRace(){
+  running=false;
+  // award placement points: 1st = N, 2nd = N-1, ... and record the order
+  finished.forEach(function(r){ standings[r.key] += (racers.length-(r.place-1)); });
+  roundResults.push({ type:currentType, order:finished.map(function(r){return r.key;}) });
+  showRoundResult();
+}
+function closeModal(){ document.getElementById("modal").classList.remove("show"); }
+
+function sortedKeys(){
+  return Object.keys(standings).sort(function(a,b){ return standings[b]-standings[a]; });
+}
+function keyMeta(key){
+  if(key==="P") return { name:"You", img:CELLS[playerId].img, color:PLAYER_COLOR, me:true };
+  var i=+key.slice(1); return { name:CELLS[i].name, img:CELLS[i].img, color:CELLS[i].color, me:false };
+}
+function ordinal(n){ var s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+
+function renderStandings(final){
+  var keys=sortedKeys();
+  var html='<div class="stand-h">'+(final?"Final standings":"Standings after round "+(roundIdx+1)+" of "+ROUNDS)+'</div>';
+  keys.forEach(function(k,i){
+    var m=keyMeta(k);
+    html+='<div class="stand-row'+(m.me?" me":"")+'">'+
+      '<span class="rk">'+(i+1)+'</span>'+
+      '<img src="'+m.img+'" alt="">'+
+      '<span class="nm">'+m.name+(m.me?" ⭐":"")+'</span>'+
+      '<span class="pts">'+standings[k]+' pts</span></div>';
+  });
+  document.getElementById("standings").innerHTML=html;
+}
+
+function showRoundResult(){
+  var win=finished[0];
+  var last=(roundIdx>=ROUNDS-1);
+  document.getElementById("winImg").src=win.img;
+  document.getElementById("mTag").textContent="Round "+(roundIdx+1)+" / "+ROUNDS+" · "+currentType.name+" "+currentType.icon;
+  document.getElementById("mTitle").innerHTML=(win.isPlayer?'<span>You</span> win ':'<span>'+win.name+'</span> wins ')+currentType.name+'!';
+  document.getElementById("debrief").innerHTML=roundDebrief(win);
+  // prediction outcome
+  var pr=document.getElementById("predResult");
+  if(prediction){
+    predStats.total++;
+    var hit=(win.key===prediction);
+    if(hit) predStats.correct++;
+    var who=(prediction==="P")?"yourself":keyMeta(prediction).name;
+    pr.className="predict-result "+(hit?"hit":"miss");
+    pr.textContent = (hit ? "🔮 You called "+who+" — nailed it!" : "🔮 You picked "+who+" — not this time.")
+      + "  ("+predStats.correct+"/"+predStats.total+" correct)";
+    pr.style.display="inline-block";
+  } else { pr.style.display="none"; }
+  renderResTable();
+  renderStandings(false);
+  document.getElementById("nextBtn").textContent = last ? "See champion 🏆" : "Next round →";
+  finalMode=false;
+  document.getElementById("modal").classList.add("show");
+}
+
+function showChampion(){
+  finalMode=true;
+  var keys=sortedKeys(), champKey=keys[0], champ=keyMeta(champKey);
+  var rank=keys.indexOf("P")+1;
+  document.getElementById("winImg").src=champ.img;
+  document.getElementById("mTag").textContent="🏆 Tournament champion";
+  document.getElementById("mTitle").innerHTML=(champKey==="P"?"You are the champion!":champ.name+' is the champion!');
+  var youLine = (champKey==="P")
+    ? "Your design topped the field with "+(standings.P||0)+" pts — you out-engineered all four natural cells!"
+    : "Your design finished <b>"+ordinal(rank)+"</b> of 5 with "+(standings.P||0)+" pts.";
+  var acc = predStats.total ? ("<br><br>🔮 You predicted <b>"+predStats.correct+"/"+predStats.total+"</b> round winners correctly.") : "";
+  document.getElementById("debrief").innerHTML=
+    "Across all "+ROUNDS+" mazes, <b>"+(champKey==="P"?"your cell":champ.name)+"</b> scored the most points. "+youLine+"<br><br>"+
+    "<i>No single build wins everywhere</i> — each maze rewarded a different trait. That's the heart of cell migration: a cell's traits suit it to particular environments, just like real cells are specialised for the tissues they live in."+acc;
+  document.getElementById("predResult").style.display="none";
+  document.getElementById("restable").innerHTML="";
+  renderStandings(true);
+  document.getElementById("nextBtn").textContent="Play again";
+  document.getElementById("modal").classList.add("show");
+}
+
+function roundDebrief(win){
+  var t=currentType, wn = win.isPlayer?"Your cell":win.name;
+  var p=racers.filter(function(r){return r.isPlayer;})[0];
+  var msg="<b>"+t.name+"</b> "+t.icon+" rewards <b>"+t.favors+"</b>. "+t.blurb+"<br><br>";
+  if(t.favors==="Velocity") msg+="<b>"+wn+"</b> took it on raw speed — with no real navigation needed, the fastest cell simply got there first.";
+  else if(t.favors==="Compass") msg+="<b>"+wn+"</b> read the chemical gradient and threaded the dead ends; cells with a weak compass got lost wandering.";
+  else if(t.favors==="Persistence") msg+="<b>"+wn+"</b> stayed committed down the long corridors instead of zig-zagging, so it ran the straights efficiently.";
+  else msg+="<b>"+wn+"</b> balanced speed with a sense of direction to handle the forks and loops.";
+  if(p && !win.isPlayer) msg+="<br><br>Your cell finished "+medal(p.place)+" this round — try re-tuning for the next maze.";
+  return msg;
+}
+
+/* boot */
+prepareTournament();
+</script>
+</body>
+</html>
